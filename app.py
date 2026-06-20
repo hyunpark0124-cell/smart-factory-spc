@@ -436,8 +436,12 @@ if is_variable:
             "이탈 부분군": ", ".join(map(str, h["ooc"])) if h["ooc"] else "없음(안정)"
         } for h in hist])
         st.dataframe(prog, hide_index=True, width='stretch')
-        sel = st.select_slider("반복 단계 보기", options=[h["iter"] for h in hist],
-                               value=hist[-1]["iter"])
+        iters = [h["iter"] for h in hist]
+        if len(iters) > 1:
+            sel = st.select_slider("반복 단계 보기", options=iters, value=iters[-1])
+        else:
+            sel = iters[0]
+            st.info(f"1회 반복만 수행됨 (단계 {sel})")
         hsel = next(h for h in hist if h["iter"] == sel)
         st.plotly_chart(plot_control_chart(
             hsel["charts"], f"{ct3} · {sel}회차 (부분군 {hsel['n_groups']}개)"),
